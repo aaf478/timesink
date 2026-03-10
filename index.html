@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIME SINK</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;700;900&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;1,400&family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@300;700;900&family=DM+Serif+Display:ital@0;1&family=Playfair+Display:ital,wght@1,900&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+body {
+    padding: 20px;
+    background-color: blanchedalmond;
+    font-family: "Onest", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 222;
+    font-style: normal;
+}
+#mainTitle{ text-align:center; }
+#field{
+  position:relative;
+  width:100%;
+  min-height:8200px;
+}
+.illus{
+  position:absolute;
+  mix-blend-mode:multiply;
+  filter:contrast(0.5) brightness(1.15) grayscale(1);
+  pointer-events:none;
+  will-change:transform;
+}
+.node{
+  position:absolute;
+  max-width:min(90vw, 600px);
+}
+.f-bebas{font-family:'Unbounded',sans-serif;font-weight:900;}
+.f-courier{font-family:'Courier Prime',monospace;}
+.f-mono{font-family:'Space Mono',monospace;}
+.f-marker{font-family:'Inter',sans-serif;font-weight:100;letter-spacing:-0.04em;}
+.f-abril{font-family:'EB Garamond',serif;font-style:italic;}
+.f-special{font-family:'Fragment Mono',monospace;}
+.f-oswald{font-family:'Inter',sans-serif;font-weight:700;letter-spacing:-0.03em;}
+.f-dm{font-family:'DM Serif Display',serif;}
+.f-bungee{font-family:'Playfair Display',serif;font-weight:900;font-style:italic;}
+.f-vt{font-family:'Unbounded',sans-serif;font-weight:300;}
+.f-libre{font-family:'EB Garamond',serif;}
+.glitch{position:relative;display:inline-block;}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;top:0;left:0;width:100%;height:100%;background:transparent;}
+.glitch::before{animation:gb 3s infinite;color:#aaa;clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%);}
+.glitch::after{animation:ga 3s 0.3s infinite;color:#ccc;clip-path:polygon(0 65%,100% 65%,100% 85%,0 85%);}
+@keyframes gb{0%,88%,100%{transform:translate(0)}90%{transform:translate(-4px,2px)}93%{transform:translate(4px,-1px)}96%{transform:translate(-2px,3px)}}
+@keyframes ga{0%,88%,100%{transform:translate(0)}91%{transform:translate(4px,1px)}94%{transform:translate(-3px,-2px)}}
+.notif{
+  position:fixed;
+  background:#FF0000;
+  border:1px solid #eb0c0c;
+  border-radius:6px;
+  padding:14px 18px 14px 14px;
+  max-width:240px;
+  font-family:'Courier Prime',monospace;
+  z-index:9500;
+  transition:opacity 0.6s;
+}
+.nt{font-size:10px;font-weight:700;color:#ffffff;letter-spacing:1px;margin-bottom:5px;}
+.nb{font-size:9px;color:#efefef;line-height:1.7;}
+.nx{position:absolute;top:6px;right:8px;background:none;border:none;color:#eeeeee;cursor:pointer;font-size:10px;}
+.illus.draggable{pointer-events:all;cursor:grab;}
+.illus.draggable:active{cursor:grabbing;}
+#timerBig{
+  font-family:'Space Mono',monospace;
+  font-size:clamp(28px,6vw,72px);
+  color:#ccc;
+  letter-spacing:3px;
+  animation:colorflicker 4s infinite;
+}
+@keyframes colorflicker{0%,100%{color:#ccc}25%{color:#aaa}50%{color:#888}75%{color:#ccc}}
+.btn-yes{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:15px;letter-spacing:2px;
+  padding:10px 24px;
+  background:#1a1a1a;color:#f4f2ee;
+  border:none;cursor:pointer;
+  position:relative;
+}
+.btn-yes:hover{background:#e8e8e8;transform:rotate(-1deg) scale(1.02);}
+.btn-no{
+  font-family:'Courier Prime',monospace;font-size:9px;
+  color:#222;background:none;border:none;
+  cursor:not-allowed;text-decoration:line-through;
+  display:block;margin-top:8px;
+}
+.btn-no:hover{color:#111;text-decoration:none;}
+#prog{position:fixed;top:0;left:0;height:1px;background:#1a1a1a;z-index:9999;transition:width 0.5s;}
+.sec-label{
+  font-family:'Courier Prime',monospace;
+  font-size:8px;letter-spacing:4px;
+  text-transform:uppercase;color:#222;
+  display:block;border-top:1px solid #ccc;
+  padding-top:6px;margin-bottom:10px;
+}
+
+#lightbox {
+  display:none;
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.88);
+  z-index:9600;
+  cursor:pointer;
+  align-items:center;
+  justify-content:center;
+}
+#lightbox.open { display:flex; }
+#lightbox img {
+  max-width:90vw;
+  max-height:90vh;
+  object-fit:contain;
+  background:white;
+  padding:20px;
+}
+  </style>
+</head>
+
+<body>
+<div id="prog"></div>
+
+<div id="field"></div>
+
+  <div id="lightbox" style="z-index:9600;" onclick="this.classList.remove('open')">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+
+  <!-- MASTHEAD -->
+  <div class="node" style="top:6800px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;">
+    <div id="mainTitle" style="line-height:0.82;letter-spacing:-3px;">
+      <span id="timeWord" class="f-bebas" style="font-size:clamp(100px,20vw,260px);color:#2a2a2a;display:block;position:relative;">TIME</span>
+      <span class="f-bebas" style="font-size:clamp(100px,20vw,260px);color:transparent;-webkit-text-stroke:1.5px #444;display:block;">SINK</span>
+    </div>
+    <div class="f-courier" style="font-size:9px;letter-spacing:3px;color:#555;text-transform:uppercase;line-height:2.4;margin-top:16px;">
+      magazine &nbsp;·&nbsp; est. 2020 &nbsp;·&nbsp; cost: your time <br>
+      headlines & art & independent writing
+    </div>
+    <div class="f-courier" style="font-size:8px;letter-spacing:5px;color:#bbb;text-transform:uppercase;margin-top:28px;">
+      ↓ &nbsp; anti-doom scroll site &nbsp; ↑ &nbsp; riddles of time &nbsp; ↑
+    </div>
+  </div>
+
+  <!-- PAST ISSUES -->
+<!-- PAST ISSUES -->
+<div class="node" style="top:5400px;left:50%;transform:translateX(-50%);z-index:15;max-width:none;text-align:center;width:100%;">
+  <span class="sec-label f-courier" style="display:inline-block;margin-bottom:40px;">Past Issues</span>
+  <div style="position:relative;height:600px;width:min(80vw,700px);margin:0 auto;">
+    
+    <!-- FEBRUARY — bottom of stack, rotated left -->
+    <div style="position:absolute;top:30px;left:30px;transform:rotate(-7deg);z-index:1;cursor:zoom-in;"
+      onclick="document.getElementById('lightbox-img').src='February2020_Cover.png';document.getElementById('lightbox').classList.add('open')">
+      <img src="February2020_Cover.png" alt="February 2020 Issue"
+        style="width:min(40vw,340px);display:block;box-shadow:4px 4px 18px rgba(0,0,0,0.25);border:1px solid #ccc;">
+    </div>
+
+    <!-- MARCH — top of stack, rotated right -->
+    <div style="position:absolute;top:10px;left:140px;transform:rotate(5deg);z-index:2;cursor:zoom-in;"
+      onclick="document.getElementById('lightbox-img').src='March2020_Cover.png';document.getElementById('lightbox').classList.add('open')">
+      <img src="March2020_Cover.png" alt="March 2020 Issue"
+        style="width:min(40vw,340px);display:block;box-shadow:4px 4px 18px rgba(0,0,0,0.25);border:1px solid #ccc;">
+    </div>
+
+  </div>
+</div>
+
+  <!-- SECONDS COUNTER -->
+  <div class="node f-mono" style="top:4300px;right:10vw;z-index:20;border:1px solid #ccc;padding:16px 20px;">
+    <span id="secNum" style="font-size:64px;color:#222;line-height:1;display:block;">0</span>
+    <span style="font-size:8px;letter-spacing:2px;color:#222;text-transform:uppercase;">seconds<br>spent here</span>
+  </div>
+
+  <!-- HERO HEADLINE -->
+  <div class="node" style="top:4500px;left:min(5vw,40px);z-index:15;max-width:min(90vw,700px);">
+    <h1 id="heroHead" class="f-abril" style="font-size:clamp(32px,6vw,80px);line-height:1.0;color:#2a2a2a;margin-bottom:20px;">
+      TikTok? <br>more <em style="color:transparent;-webkit-text-stroke:1px #444;font-style:italic;">like</em><br>Tick Tock.
+    </h1>
+    <p id="heroBody" class="f-special" style="font-size:14px;line-height:1.9;color:#777;max-width:480px;margin-bottom:24px;">
+      TIME SINK is a magazine about time, its relationship to art, media, and infinite content.
+      Spend <span class="f-marker" style="color:#333;">your time</span> here for a while.
+      <span class="f-vt" style="font-size:18px;color:#111;">Linger.</span>
+    </p>
+    <button class="btn-yes" onclick="window.open('https://www.instagram.com/timesinkmag', '_blank'); this.style.background='#111';this.style.color='#444';">@timesinkmag on IG</button>
+    <button class="btn-no" onclick="alert('Good for you. Touch grass.')">no thank you, i value my time</button>
+  </div>
+
+<!-- FIRST ILLUSTRATION -->
+<div class="node" style="top:3400px;left:5vw;z-index:15;max-width:none;">
+  <img src="firstessay_timesink.png" alt=""
+    style="width:min(55vw,600px);display:block;filter:invert(1);cursor:zoom-in;"
+    onclick="document.getElementById('lightbox-img').src='firstessay_timesink.png';document.getElementById('lightbox').classList.add('open')">
+</div>
+
+<!-- SECOND ILLUSTRATION -->
+<div class="node" style="top:1800px;right:4vw;left:auto;z-index:15;max-width:none;transform:rotate(-2deg);">
+  <img src="secondessay_timesink.png" alt=""
+    style="width:min(60vw,650px);display:block;filter:invert(1);cursor:zoom-in;"
+    onclick="document.getElementById('lightbox-img').src='secondessay_timesink.png';document.getElementById('lightbox').classList.add('open')">
+</div>
+
+<!-- THIRD ILLUSTRATION -->
+<div class="node" style="top:700px;left:8vw;z-index:12;max-width:none;transform:rotate(1.5deg);">
+  <img src="thirdessay_timesink.png" alt=""
+    style="width:min(65vw,700px);display:block;filter:invert(1);cursor:zoom-in;"
+    onclick="document.getElementById('lightbox-img').src='thirdessay_timesink.png';document.getElementById('lightbox').classList.add('open')">
+</div>
+
+  <!-- TIMER BLOCK -->
+  <div class="node" style="top:2800px;left:35vw;z-index:20;max-width:min(90vw,600px);">
+    <span class="sec-label f-courier">time elapsed since you opened this tab</span>
+    <div id="timerBig">00:00:00</div>
+    <span class="f-courier" style="font-size:9px;letter-spacing:2px;color:#222;text-transform:uppercase;">↑ this is time you may not get back ↑</span>
+</div>
+
+  <!-- STILL HERE -->
+  <div class="node" style="top:80px;left:4vw;z-index:15;">
+    <p class="f-bebas" style="font-size:clamp(32px,6vw,80px);color:#e2dada;line-height:0.9;letter-spacing:2px;margin-bottom:16px;">
+      lolll YOU'RE<br>STILL HERE?
+    </p>
+    <p class="f-courier" style="font-size:9px;letter-spacing:2px;color:#c5bbbb;text-transform:uppercase;line-height:2.5;margin-bottom:16px;">
+      your time: finite<br>
+      content: infinite<br>
+    </p>
+    <p class="f-courier" style="font-size:7px;letter-spacing:1px;color:#7e7e7e;text-transform:uppercase;line-height:2.5;margin-bottom:20px;">
+      © 2026 Time Sink Magazine <br>
+    </p>
+  </div>
+
+  <div style="height:400px;"></div>
+
+</div><!-- /field -->
+
+<script>
+(function(){
+  const field = document.getElementById('field');
+  const H = 8200;
+
+  // WALLPAPER TILE
+  const wallphrases = ['sunk stories revived','diversity through time','no construct no bullshit','ageless content'];
+  const tileContainer = document.createElement('div');
+  tileContainer.style.cssText = `position:absolute;top:0;left:0;width:100%;height:${H}px;pointer-events:none;z-index:3;overflow:hidden;`;
+  const tFonts = ['f-courier','f-special','f-vt','f-bebas','f-oswald'];
+  let ty = 80, pIdx = 0;
+  let tseed = 7;
+  function trng(){ tseed=(tseed*1664525+1013904223)&0xffffffff; return (tseed>>>0)/0xffffffff; }
+  while(ty < H - 60) {
+    const phrase = wallphrases[pIdx % wallphrases.length]; pIdx++;
+    const el = document.createElement('div');
+    const rot = (trng()*4-2).toFixed(1);
+    const sz = [9,10,11,9,12][pIdx%5];
+    const op = (trng()*0.04+0.018).toFixed(3);
+    const lx = (trng()*60).toFixed(1);
+    el.className = tFonts[pIdx%tFonts.length];
+    el.style.cssText = `position:absolute;top:${ty}px;left:${lx}%;font-size:${sz}px;letter-spacing:${(trng()*3+1).toFixed(1)}px;color:#1a1a1a;opacity:${op};transform:rotate(${rot}deg);white-space:nowrap;text-transform:uppercase;line-height:1;`;
+    el.textContent = phrase;
+    tileContainer.appendChild(el);
+    ty += 28 + trng()*22;
+  }
+  field.appendChild(tileContainer);
+
+  // RITUAL ECHO
+  const anchor = 'sunk stories revived';
+  const echoContainer = document.createElement('div');
+  echoContainer.style.cssText = `position:absolute;top:5200px;left:0;width:100%;pointer-events:none;z-index:5;`;
+  for(let i=0;i<60;i++){
+    const line = document.createElement('div');
+    const chars = anchor.split('');
+    const fromRight = Math.floor((i/60)*chars.length);
+    const mutated = chars.map((c,idx)=>idx>=chars.length-fromRight?c.toUpperCase():c).join('');
+    line.className='f-courier';
+    const op=(0.025+(i/60)*0.06).toFixed(3);
+    const sz=9+Math.floor(i/20);
+    line.style.cssText=`display:block;font-size:${sz}px;letter-spacing:${(1+i*0.04).toFixed(2)}px;color:#1a1a1a;opacity:${op};line-height:1.7;padding-left:${(i%7)*4}px;white-space:nowrap;`;
+    line.textContent=mutated;
+    echoContainer.appendChild(line);
+  }
+  field.appendChild(echoContainer);
+})();
+</script>
+
+<div id="notifCont"></div>
+
+<script>
+
+// TIMER
+const t0=Date.now();
+function fmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;return[h,m,sc].map(v=>String(v).padStart(2,'0')).join(':');}
+function tick(){
+  const elapsed=Date.now()-t0, s=Math.floor(elapsed/1000);
+  document.getElementById('timerBig').textContent=fmt(elapsed);
+  document.getElementById('secNum').textContent=s;
+}
+setInterval(tick,1000);
+
+// FAKE PROGRESS
+let p=0;const bar=document.getElementById('prog');
+(function grow(){if(p<94){p+=Math.random()*2;bar.style.width=p+'%';setTimeout(grow,300+Math.random()*600);}})();
+
+// DALI PHYSICS
+const illusts = document.querySelectorAll('.illus.draggable');
+const physics = [];
+illusts.forEach((el,i)=>{
+  const styleStr = el.getAttribute('style')||'';
+  const rotMatch = styleStr.match(/rotate\(([\-\d\.]+)deg\)/);
+  const baseRot = rotMatch ? parseFloat(rotMatch[1]) : 0;
+  physics.push({
+    el, x:0, y:0,
+    vx:(Math.random()-0.5)*0.4, vy:(Math.random()-0.5)*0.3,
+    rot:baseRot, vrot:(Math.random()-0.5)*0.08, baseRot,
+    phaseX:Math.random()*Math.PI*2, phaseY:Math.random()*Math.PI*2,
+    ampX:8+Math.random()*18, ampY:6+Math.random()*14,
+    speedX:0.0004+Math.random()*0.0003, speedY:0.0003+Math.random()*0.0002,
+    dragging:false, ox:0, oy:0, mx:0, my:0
+  });
+  el.addEventListener('mousedown',e=>{
+    const ph=physics[i];
+    ph.dragging=true;ph.vx=0;ph.vy=0;
+    ph.ox=ph.x;ph.oy=ph.y;ph.mx=e.clientX;ph.my=e.clientY;
+    el.style.transition='none';
+    e.preventDefault();
+  });
+});
+document.addEventListener('mousemove',e=>{
+  physics.forEach(ph=>{ if(ph.dragging){ph.x=ph.ox+(e.clientX-ph.mx);ph.y=ph.oy+(e.clientY-ph.my);} });
+});
+document.addEventListener('mouseup',()=>{
+  physics.forEach(ph=>{ if(ph.dragging){ph.dragging=false;ph.vx=(Math.random()-0.5)*2;ph.vy=(Math.random()-0.5)*2;} });
+});
+illusts.forEach((el,i)=>{
+  el.addEventListener('touchstart',e=>{
+    const ph=physics[i],t=e.touches[0];
+    ph.dragging=true;ph.vx=0;ph.vy=0;
+    ph.ox=ph.x;ph.oy=ph.y;ph.mx=t.clientX;ph.my=t.clientY;
+    e.preventDefault();
+  },{passive:false});
+  el.addEventListener('touchmove',e=>{
+    const ph=physics[i],t=e.touches[0];
+    if(ph.dragging){ph.x=ph.ox+(t.clientX-ph.mx);ph.y=ph.oy+(t.clientY-ph.my);}
+    e.preventDefault();
+  },{passive:false});
+  el.addEventListener('touchend',()=>{physics[i].dragging=false;});
+});
+let last=performance.now();
+function animLoop(now){
+  const dt=Math.min(now-last,50);last=now;
+  physics.forEach((ph,i)=>{
+    if(!ph.dragging){
+      ph.x+=Math.sin(now*ph.speedX+ph.phaseX)*ph.ampX*0.015;
+      ph.y+=Math.sin(now*ph.speedY+ph.phaseY)*ph.ampY*0.012;
+      ph.vx*=0.97;ph.vy*=0.97;
+      ph.x+=ph.vx;ph.y+=ph.vy;
+      ph.rot+=Math.sin(now*0.00015+i)*0.02+ph.vrot*0.3;
+      ph.vrot*=0.98;
+    }
+    ph.el.style.transform=`translate(${ph.x}px,${ph.y}px) rotate(${ph.rot}deg)`;
+  });
+  requestAnimationFrame(animLoop);
+}
+requestAnimationFrame(animLoop);
+
+// FONT / COLOR SWITCHER
+const fontPool=["'Bebas Neue',sans-serif","'Courier Prime',monospace","'Space Mono',monospace","'Inter',sans-serif","'Abril Fatface',serif","'Oswald',sans-serif","'DM Serif Display',serif","'Fragment Mono',monospace","'Libre Baskerville',serif"];
+const colorPool=['#888','#666','#444','#333','#111','#aaa','#999','#777','#222'];
+const switchTargets=['heroHead','heroBody','h1','p1','h2','p2'];
+function mutateRandom(){
+  const n=1+Math.floor(Math.random()*2);
+  for(let k=0;k<n;k++){
+    const id=switchTargets[Math.floor(Math.random()*switchTargets.length)];
+    const el=document.getElementById(id);
+    if(!el) continue;
+    if(Math.random()<0.5) el.style.fontFamily=fontPool[Math.floor(Math.random()*fontPool.length)];
+    if(Math.random()<0.4) el.style.color=colorPool[Math.floor(Math.random()*colorPool.length)];
+    if(Math.random()<0.25){const c=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=(c*(0.85+Math.random()*0.35))+'px';}
+    if(Math.random()<0.2) el.style.letterSpacing=(Math.random()*6)+'px';
+    if(Math.random()<0.15) el.style.fontStyle=Math.random()<0.5?'italic':'normal';
+  }
+}
+function scheduleMutate(){ setTimeout(()=>{mutateRandom();scheduleMutate();},800+Math.random()*2400); }
+scheduleMutate();
+
+// TITLE GLITCH
+const t1=document.getElementById('timeWord');
+const titleColors=['#888','#aaa','#666','#ccc','#ddd','transparent'];
+function titleGlitch(){
+  const r=(Math.random()-0.5)*5,tx=(Math.random()-0.5)*10,ty=(Math.random()-0.5)*4;
+  const col=Math.random()<0.08?titleColors[Math.floor(Math.random()*titleColors.length)]:'#aaa';
+  const stroke=col==='transparent'?'1.5px #555':'none';
+  t1.style.transform=`skewX(${r}deg) translate(${tx}px,${ty}px)`;
+  t1.style.color=col;
+  t1.style.webkitTextStroke=stroke;
+  t1.style.letterSpacing=Math.random()<0.2?`${(Math.random()*8-2).toFixed(1)}px`:'-3px';
+  setTimeout(()=>{t1.style.transform='';t1.style.color='#888';t1.style.webkitTextStroke='none';t1.style.letterSpacing='-3px';},50+Math.random()*100);
+  setTimeout(titleGlitch,800+Math.random()*3500);
+}
+titleGlitch();
+
+// SCROLL LOGIC
+let hasScrolledUp = false;
+let pageReady = false;
+
+function scrollToBottom() {
+  const masthead = document.getElementById('mainTitle');
+  if (masthead) {
+    const y = masthead.getBoundingClientRect().top + window.scrollY - 60;
+    window.scrollTo(0, y);
+  } else {
+    window.scrollTo(0, 999999);
+  }
+}
+
+window.addEventListener('load', () => {
+  scrollToBottom();
+  setTimeout(scrollToBottom, 100);
+  setTimeout(scrollToBottom, 300);
+  setTimeout(() => {
+    scrollToBottom();
+    pageReady = true;
+  }, 600);
+});
+
+window.addEventListener('scroll', () => {
+  if (!pageReady) return;
+  if (window.scrollY < (window._lastY || 999999)) {
+    hasScrolledUp = true;
+  }
+  if (hasScrolledUp) {
+    const masthead = document.getElementById('mainTitle');
+    if (masthead) {
+      const floor = masthead.getBoundingClientRect().top + window.scrollY - 60;
+      if (window.scrollY > floor) {
+        window.scrollTo(0, floor);
+        hasScrolledUp = false; // reset — next downscroll will trigger alert again
+        return;
+      }
+    }
+  }
+  window._lastY = window.scrollY;
+  const maxScroll = document.body.scrollHeight - window.innerHeight;
+  const pct = maxScroll > 0 ? window.scrollY / maxScroll : 1;
+  const light = Math.round(10 + pct * 234);
+  document.body.style.background = `rgb(${light},${Math.round(10+pct*232)},${Math.round(10+pct*228)})`;
+  bar.style.width = Math.min(94 + (1-pct)*6, 100) + '%';
+});
+
+window.addEventListener('wheel', (e) => {
+  if (!pageReady) return;
+  if (!hasScrolledUp && e.deltaY > 0) {
+    e.preventDefault();
+    alert('Time is up.');
+  }
+}, { passive: false });
+
+let _touchY = 0;
+window.addEventListener('touchstart', (e) => { _touchY = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchmove', (e) => {
+  if (!pageReady || hasScrolledUp) return;
+  if (e.touches[0].clientY < _touchY) {
+    e.preventDefault();
+    alert('Time is up.');
+  }
+}, { passive: false });
+
+// NOTIFICATIONS
+const notifs=[
+  {t:'DAILY STREAK AT RISK',b:"Come back. It matters. It doesn't matter. Come back."},
+  {t:'New Content Available',b:"A lot has already happened."},
+  {t:'REMINDER',b:"You meant to do something else today. Do you remember what?"},
+  {t:'Time Check',b:"It is later than you think."},
+  {t:'Update Available',b:"There is always an update."},
+  {t:'Notification (1)',b:"Someone somewhere posted something."},
+];
+const npos=[{top:'50px',right:'12px'},{bottom:'30px',right:'12px'},{top:'50px',left:'12px'},{bottom:'80px',left:'12px'}];
+let ni=0;
+function showN(){
+  const n=notifs[ni%notifs.length],pos=npos[ni%npos.length];ni++;
+  const el=document.createElement('div');el.className='notif';
+  Object.assign(el.style,pos);
+  el.style.transition='transform 0.3s ease, opacity 0.3s ease';
+  el.style.cursor='grab';
+  el.innerHTML=`<div class="nt">${n.t}</div><div class="nb">${n.b}</div>`;
+  document.getElementById('notifCont').appendChild(el);
+
+  // swipe to dismiss
+  let startX=0, dragging=false, currentX=0;
+  el.addEventListener('mousedown', e=>{ startX=e.clientX; dragging=true; el.style.transition='none'; el.style.cursor='grabbing'; });
+  document.addEventListener('mousemove', e=>{
+    if(!dragging) return;
+    currentX = e.clientX - startX;
+    el.style.transform=`translateX(${currentX}px)`;
+    el.style.opacity = Math.max(0, 1 - Math.abs(currentX)/120);
+  });
+  document.addEventListener('mouseup', ()=>{
+    if(!dragging) return;
+    dragging=false; el.style.cursor='grab';
+    if(Math.abs(currentX) > 80) { dismissN(el); }
+    else { el.style.transition='transform 0.3s ease, opacity 0.3s ease'; el.style.transform='translateX(0)'; el.style.opacity='1'; }
+  });
+
+  // touch swipe
+  el.addEventListener('touchstart', e=>{ startX=e.touches[0].clientX; dragging=true; el.style.transition='none'; },{passive:true});
+  el.addEventListener('touchmove', e=>{
+    if(!dragging) return;
+    currentX = e.touches[0].clientX - startX;
+    el.style.transform=`translateX(${currentX}px)`;
+    el.style.opacity = Math.max(0, 1 - Math.abs(currentX)/120);
+  },{passive:true});
+  el.addEventListener('touchend', ()=>{
+    if(!dragging) return;
+    dragging=false;
+    if(Math.abs(currentX) > 80) { dismissN(el); }
+    else { el.style.transition='transform 0.3s ease, opacity 0.3s ease'; el.style.transform='translateX(0)'; el.style.opacity='1'; }
+  });
+
+  setTimeout(()=>dismissN(el), 5000);
+}
+function dismissN(el){
+  el.style.transition='transform 0.3s ease, opacity 0.3s ease';
+  el.style.transform='translateX(120px)';
+  el.style.opacity='0';
+  setTimeout(()=>el.remove(), 350);
+}
+setTimeout(()=>showN(),2500);
+setTimeout(()=>showN(),7000);
+setTimeout(()=>showN(),14000);
+setInterval(()=>showN(),25000);
+
+// HEADLINE PARTICLE SYSTEM — canvas overlay, floating symbols with hover tooltips
+const SYMBOLS = ['ೱ', '◴', '$', '⏲', '꩜'];
+const P_COLORS = ['#FF00FF','#00FFFF','#FFFF00','#FF0000','#00FF00','#FF6600','#9933FF','#FF0099'];
+
+const canvas = document.createElement('canvas');
+canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:8000;';
+document.body.appendChild(canvas);
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let pMouse = {x:-999, y:-999};
+document.addEventListener('mousemove', e => { pMouse.x = e.clientX; pMouse.y = e.clientY; });
+
+class HeadlineParticle {
+  constructor(text, url) {
+    this.text = text;
+    this.url = url;
+    this.x = Math.random() * window.innerWidth;
+    this.y = Math.random() * window.innerHeight;
+    this.vx = (Math.random() - 0.5) * 0.6;
+    this.vy = (Math.random() - 0.5) * 0.6;
+    this.size = 18 + Math.random() * 16;
+    this.color = P_COLORS[Math.floor(Math.random() * P_COLORS.length)];
+    this.symbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+    this.angle = Math.random() * Math.PI * 2;
+    this.angleVel = (Math.random() - 0.5) * 0.02;
+    this.hovered = false;
+  }
+
+  update() {
+    const dx = pMouse.x - this.x;
+    const dy = pMouse.y - this.y;
+    this.hovered = Math.sqrt(dx*dx + dy*dy) < this.size * 1.5;
+    if (!this.hovered) {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.angle += this.angleVel;
+      if (this.x < 0) this.x = window.innerWidth;
+      if (this.x > window.innerWidth) this.x = 0;
+      if (this.y < 0) this.y = window.innerHeight;
+      if (this.y > window.innerHeight) this.y = 0;
+    }
+  }
+
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+    ctx.font = `${this.size}px monospace`;
+    ctx.fillStyle = this.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(this.symbol, 0, 0);
+    ctx.restore();
+
+    if (this.hovered) {
+      const pad = 10;
+      ctx.font = '13px "Courier Prime", monospace';
+      const maxW = Math.min(320, window.innerWidth - 40);
+      const words = this.text.split(' ');
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW - pad*2) { lines.push(line); line = w; }
+        else line = test;
+      }
+      lines.push(line);
+      if (this.url) lines.push('→ click to read');
+      const lineH = 18;
+      const boxH = lines.length * lineH + pad * 2;
+      const boxW = maxW;
+      let bx = this.x - boxW / 2;
+      let by = this.y - this.size * 1.5 - boxH - 8;
+      if (bx < 4) bx = 4;
+      if (bx + boxW > window.innerWidth - 4) bx = window.innerWidth - boxW - 4;
+      if (by < 4) by = this.y + this.size * 1.5 + 8;
+      ctx.fillStyle = 'rgba(0,0,0,0.88)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 4);
+      ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      lines.forEach((l, i) => {
+        ctx.fillStyle = i === lines.length - 1 && this.url ? '#64C8FF' : '#ffffff';
+        ctx.font = i === lines.length - 1 && this.url ? '11px "Courier Prime", monospace' : '13px "Courier Prime", monospace';
+        ctx.fillText(l, bx + pad, by + pad + i * lineH);
+      });
+    }
+  }
+
+  click(mx, my) {
+    const dx = mx - this.x, dy = my - this.y;
+    if (Math.sqrt(dx*dx + dy*dy) < this.size * 1.5) {
+      if (this.url) window.open(this.url, '_blank');
+      this.vx = (Math.random() - 0.5) * 5;
+      this.vy = (Math.random() - 0.5) * 5;
+      this.color = P_COLORS[Math.floor(Math.random() * P_COLORS.length)];
+      this.symbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+    }
+  }
+}
+
+let hParticles = [];
+canvas.style.pointerEvents = 'none';
+
+canvas.addEventListener('mousemove', e => {
+  const hovering = hParticles.some(p => {
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    return Math.sqrt(dx*dx + dy*dy) < p.size * 1.5;
+  });
+  canvas.style.pointerEvents = hovering ? 'all' : 'none';
+});
+canvas.addEventListener('click', e => hParticles.forEach(p => p.click(e.clientX, e.clientY)));
+
+function particleLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  hParticles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(particleLoop);
+}
+particleLoop();
+
+const statusEl=document.createElement('div');
+statusEl.style.cssText=`position:fixed;bottom:28px;left:50%;transform:translateX(-50%);font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:3px;color:#222;text-transform:uppercase;z-index:9800;pointer-events:none;transition:opacity 1s;`;
+statusEl.textContent='time is money...';
+document.body.appendChild(statusEl);
+function fadeStatus(msg){statusEl.textContent=msg;setTimeout(()=>{ statusEl.style.opacity='0'; },3000);}
+
+const PROXIES=[
+  url=>`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  url=>`https://corsproxy.io/?${encodeURIComponent(url)}`,
+  url=>url,
+];
+async function fetchWithFallback(url){
+  for(const makeProxy of PROXIES){
+    try{const r=await fetch(makeProxy(url),{signal:AbortSignal.timeout(6000)});if(!r.ok)continue;return await r.json();}catch(e){}
+  }
+  return null;
+}
+async function fetchHeadlines(){
+  let all=[];
+  try{
+    const[d1,d2]=await Promise.all([fetchWithFallback('https://www.reddit.com/r/worldnews.json?limit=60'),fetchWithFallback('https://www.reddit.com/r/news.json?limit=60')]);
+    [d1,d2].forEach(d=>{if(d?.data?.children)d.data.children.forEach(p=>{if(p.data?.title)all.push({text:p.data.title,url:'https://reddit.com'+p.data.permalink,source:'reddit'});});});
+  }catch(e){}
+  try{
+    const ids=await fetchWithFallback('https://hacker-news.firebaseio.com/v0/topstories.json');
+    if(ids){const stories=await Promise.all(ids.slice(0,30).map(id=>fetchWithFallback(`https://hacker-news.firebaseio.com/v0/item/${id}.json`)));stories.forEach(s=>{if(s?.title)all.push({text:s.title,url:s.url||`https://news.ycombinator.com/item?id=${s.id}`,source:'hn'});});}
+  }catch(e){}
+  return all;
+}
+const fallbackHeadlines=[
+  {text:"where'd all the time go",url:null},{text:'you have been here too long',url:null},
+  {text:'the drain is open',url:null},{text:'nothing lasts',url:null},
+  {text:'refresh for more content',url:null},{text:'notification (1)',url:null},
+  {text:'still scrolling?',url:null},{text:'time is the one resource you cannot earn back',url:null},
+];
+(async()=>{
+  let headlines=await fetchHeadlines();
+  if(headlines.length===0){headlines=fallbackHeadlines;fadeStatus('offline mode — using fallback');}
+  else fadeStatus(``);
+  headlines.sort(()=>Math.random()-0.5);
+  headlines.forEach(h => hParticles.push(new HeadlineParticle(h.text, h.url)));
+  setInterval(async()=>{
+    const fresh=await fetchHeadlines();
+    if(fresh.length>0){fresh.sort(()=>Math.random()-0.5);fresh.slice(0,20).forEach(h=>hParticles.push(new HeadlineParticle(h.text,h.url)));}
+  }, 8*60*1000);
+})();
+</script>
+</body>
+</html>
